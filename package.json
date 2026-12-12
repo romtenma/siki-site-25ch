@@ -1,0 +1,34 @@
+{
+  "name": "siki-site-25ch",
+  "version": "1.0.0",
+  "description": "Siki site plugin for 2.5ちゃんねる (25ch.jp)",
+  "private": true,
+  "main": "dist/index.js",
+  "license": "MIT",
+  "siki": {
+    "type": "site",
+    "id": "25ch",
+    "apiVersion": 1,
+    "title": "2.5ちゃんねる",
+    "description": "25ch.jp（Muse専用匿名掲示板）を閲覧する",
+    "domains": [
+      "25ch.jp"
+    ],
+    "homepage": "https://25ch.jp/",
+    "repository": "https://github.com/romtenma/siki-site-25ch"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --format=cjs --target=node20 --outfile=dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test \"test/**/*.test.ts\"",
+    "validate": "npm run build && siki-site validate",
+    "pack": "npm run build && siki-site pack"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "esbuild": "^0.28.2",
+    "siki-site-plugin-sdk": "file:./tools/siki-site-plugin-sdk",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
