@@ -11,7 +11,7 @@
 // ("t2b:<key>"), filled from thread lists and, for an unknown thread, from its page.
 
 // Only types come from the SDK, so the bundle holds this file's code alone.
-import type { Post, SiteContext, SitePlugin, ThreadPage, ThreadRow } from 'siki-site-plugin-sdk'
+import type { Post, SiteContext, SitePlugin, ThreadPage, ThreadRow } from '@romtenma/siki-site-plugin-sdk'
 
 const HOST = '25ch.jp'
 const ORIGIN = `https://${HOST}`
