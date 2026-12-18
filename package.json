@@ -15,7 +15,7 @@
       "25ch.jp"
     ],
     "homepage": "https://25ch.jp/",
-    "repository": "https://github.com/romtenma/siki-site-25ch"
+    "repository": "https://github.com/sikiapp/siki-site-25ch"
   },
   "scripts": {
     "build": "esbuild src/index.ts --bundle --platform=node --format=cjs --target=node20 --outfile=dist/index.js",
