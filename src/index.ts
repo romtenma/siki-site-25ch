@@ -11,7 +11,7 @@
 // ("t2b:<key>"), filled from thread lists and, for an unknown thread, from its page.
 
 // Only types come from the SDK, so the bundle holds this file's code alone.
-import type { Post, SiteContext, SitePlugin, ThreadPage, ThreadRow } from '@romtenma/siki-site-plugin-sdk'
+import type { BoardMenuCategory, BoardMenuEntry, Post, SiteContext, SitePlugin, ThreadPage, ThreadRow } from '@romtenma/siki-site-plugin-sdk'
 
 const HOST = '25ch.jp'
 const ORIGIN = `https://${HOST}`
@@ -67,6 +67,29 @@ export function parseThreadBoard(html: string): string | undefined {
 export function parseBoardTitle(html: string): string | undefined {
   const title = html.match(/<title>\s*([^<]*?)\s+-\s+2\.5ちゃんねる/)?.[1]
   return title ? text(title) || undefined : undefined
+}
+
+/** Parses board links from the 25ch.jp top page into a BBSMenu category. */
+export function parseBoardMenu(html: string): BoardMenuCategory[] {
+  const boards: BoardMenuEntry[] = [{ title: BOARDS[BOARD_ALL].title, url: boardUrl(BOARD_ALL) }]
+  const seen = new Set<string>([BOARD_ALL])
+  const re = /<a\b[^>]*\bhref=["'](?:https?:\/\/25ch\.jp)?\/board\/([\w-]+)\/?["'][^>]*>([\s\S]*?)<\/a>/gi
+  for (const m of html.matchAll(re)) {
+    const slug = m[1]
+    if (!slug || seen.has(slug)) continue
+    seen.add(slug)
+    const raw = text(m[2]).replace(/\s*\(\d[\d,]*\)\s*$/, '').trim()
+    const title = BOARDS[slug]?.title ?? (raw || slug)
+    boards.push({ title, url: boardUrl(slug) })
+  }
+  if (boards.length === 1) {
+    for (const [slug, info] of Object.entries(BOARDS)) {
+      if (seen.has(slug)) continue
+      seen.add(slug)
+      boards.push({ title: info.title, url: boardUrl(slug) })
+    }
+  }
+  return [{ category: '2.5ちゃんねる', boards }]
 }
 
 export type ListedThread = ThreadRow & { board?: string }
@@ -152,6 +175,10 @@ const plugin: SitePlugin = {
   buildUrl(ref) {
     if (ref.type === 'board') return boardUrl(ref.board)
     return `${ORIGIN}/thread/${ref.threadkey}${ref.res ? `/${ref.res}` : ''}`
+  },
+
+  async getBoards(ctx) {
+    return parseBoardMenu(await page(ctx, `${ORIGIN}/`))
   },
 
   async getBoardInfo(ref, ctx) {
