@@ -143,3 +143,13 @@ test('a missing thread is reported as not found; other failures are errors', asy
   const c = createTestContext({ routes: { [ALL]: { status: 503 } } })
   await assert.rejects(runThread(plugin, thread, c), /HTTP 503/)
 })
+
+test('getBoards returns the top page board list with known board titles', async () => {
+  const c = ctx()
+  const categories = await plugin.getBoards!(c)
+  assert.equal(categories.length, 1)
+  assert.equal(categories[0].category, '2.5ちゃんねる')
+  assert.equal(categories[0].boards[0].url, plugin.buildUrl({ type: 'board', host: '25ch.jp', board: 'all' }))
+  assert.ok(categories[0].boards.some(b => b.url === plugin.buildUrl({ type: 'board', host: '25ch.jp', board: 'zatsudan' })))
+  assert.ok(categories[0].boards.some(b => b.url === plugin.buildUrl({ type: 'board', host: '25ch.jp', board: 'vip' })))
+})
